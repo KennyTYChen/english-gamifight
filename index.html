@@ -17573,7 +17573,7 @@ window.addEventListener('online',()=>{if(view.name==='ranks')render()});window.a
 function renderRanks(m){return cloudOn()?sbRenderRanks(m):caRenderRanks(m)}
 function loadRanks(){return cloudOn()?sbLoadRanks():caLoadRanks()}
 function drawRanks(){return cloudOn()?sbDrawRanks():caDrawRanks()}
-function accountCard(){const h=cloudOn()?sbAccountCard():caAccountCard();return h.replace(/(<div class="ac-chips">[\s\S]*?)(<\/div>)/,'$1<button class="chip-t chip-share" id="shGo">📤 Share</button><button class="chip-t chip-share chip-fb" id="fbGo">💌 Feedback</button>$2')}
+function accountCard(){const h=cloudOn()?sbAccountCard():caAccountCard();return h.replace(/(<div class="ac-chips">[\s\S]*?)(<\/div>)/,'$1<button class="chip-t chip-share" id="shGo">📤 Share</button><button class="chip-t chip-share chip-fb" id="fbGo">💌 Feedback</button><button class="chip-t chip-share chip-sup" id="supGo">☕ Support us!</button>$2')}
 function wireAccount(m){const r=cloudOn()?sbWireAccount(m):caWireAccount(m);wireShare(m);return r}
 function schedulePush(){return cloudOn()?sbSchedulePush():caSchedulePush()}
 
@@ -17609,6 +17609,28 @@ async function sendFeedback(o,kind){const st=o.querySelector('#fbStatus'),btn=o.
     S.fbLog=log.concat(now);save();
     o.querySelector('.fb-in').innerHTML=`<div class="fb-done"><div class="fb-heart">${kind==='thanks'?'💛':kind==='idea'?'💡':'🛠️'}</div><h2>Thank you!</h2><p>Your message has arrived.</p><button class="btn primary" id="fbOk">Close</button></div>`;o.querySelector('#fbOk').onclick=()=>o.remove()}
   catch(e){btn.disabled=false;say('Could not send your message. Please try again later.',false)}}
+
+// feedback form without the support tab; support has its own button
+function openFeedback(){document.querySelector('.fbsheet')?.remove();let kind='thanks';
+  const o=document.createElement('div');o.className='fbsheet';o.setAttribute('role','dialog');o.setAttribute('aria-label','Feedback');
+  const draw=()=>{o.innerHTML=`<div class="fb-in"><button class="fb-x" aria-label="Close">✕</button><h2>💌 Feedback</h2>
+    <p class="sub">Tell me what you like, what is missing or what does not work. Every message is read.</p>
+    <div class="seg fb-kind" role="group" aria-label="Type">${[['thanks','💛 Thank you'],['idea','💡 Idea'],['problem','🐞 Problem']].map(([k,l])=>`<button data-fbk="${k}" aria-pressed="${kind===k}">${l}</button>`).join('')}</div>
+    <textarea id="fbMsg" maxlength="2000" rows="5" placeholder="${kind==='thanks'?'What do you enjoy about English Gamifight?':kind==='idea'?'What would make the app better for you?':'What happened? On which page?'}"></textarea>
+    <input id="fbName" class="search" maxlength="80" placeholder="Your name (optional)">
+    <input id="fbContact" class="search" maxlength="120" placeholder="E-mail, if you would like a reply (optional)">
+    <p class="fb-note">Sent with your message: level, explanation language and device type – nothing else.</p>
+    <div class="row fb-row"><button class="btn" id="fbCancel">Cancel</button><button class="btn primary" id="fbSend">Send</button></div>
+    <p class="fb-status" id="fbStatus" role="status"></p></div>`;
+    o.querySelectorAll('[data-fbk]').forEach(b=>b.onclick=()=>{const g=id=>(o.querySelector(id)||{}).value||'';const m=g('#fbMsg'),n=g('#fbName'),c=g('#fbContact');kind=b.dataset.fbk;draw();const put=(id,v)=>{const e=o.querySelector(id);if(e)e.value=v};put('#fbMsg',m);put('#fbName',n);put('#fbContact',c)});
+    o.querySelector('.fb-x').onclick=()=>o.remove();o.querySelector('#fbCancel').onclick=()=>o.remove();o.querySelector('#fbSend').onclick=()=>sendFeedback(o,kind)};
+  draw();document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()});setTimeout(()=>o.querySelector('#fbMsg')?.focus(),50)}
+function openSupport(){document.querySelector('.fbsheet')?.remove();
+  const o=document.createElement('div');o.className='fbsheet';o.setAttribute('role','dialog');o.setAttribute('aria-label','Support us');
+  o.innerHTML=`<div class="fb-in"><button class="fb-x" aria-label="Close">✕</button><h2>☕ Support us!</h2>${supportPanel()}</div>`;
+  o.querySelector('.fb-x').onclick=()=>o.remove();o.querySelector('#spThanks').onclick=()=>{o.remove();openFeedback()};
+  document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.remove()})}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#supGo')){e.preventDefault();openSupport()}});
 
 </script>
 </body>
