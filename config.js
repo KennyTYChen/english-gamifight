@@ -4,6 +4,6 @@
 //    NEVER put the service_role / secret key here – this file is public.
 // Leave the PASTE_ values to run the app without login (progress stays on the device).
 window.CLOUD_CONFIG = {
-  url: 'PASTE_YOUR_SUPABASE_PROJECT_URL',
-  key: 'PASTE_YOUR_SUPABASE_ANON_KEY'
+  url: 'https://ecwkorwkpuxaitjwtooi.supabase.co',
+  key: 'sb_publishable_27tOz616K7DtrAaQqbdT5g_1KcVd-Pa'
 };
